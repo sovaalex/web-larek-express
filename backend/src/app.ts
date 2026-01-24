@@ -24,8 +24,8 @@ app.use('/order', routers.orderRouter);
 app.use('/auth', routers.authRouter);
 app.use('/upload', routers.uploadRouter);
 
+app.use(notFound);
 app.use(errorLogger);
 app.use(errors());
-app.use(notFound);
 app.use(errorHandler);
 app.listen(PORT, () => console.log(`Server listening on port ${PORT}`));

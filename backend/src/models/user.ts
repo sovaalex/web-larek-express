@@ -38,7 +38,6 @@ const userSchema = new Schema<IUser, UserModel>({
   password: {
     type: String,
     required: true,
-    minlength: 6,
     select: false,
   },
   tokens: [
@@ -73,5 +72,7 @@ userSchema.static(
       });
   },
 );
+
+userSchema.set('toJSON', { versionKey: false });
 
 export default model<IUser, UserModel>('User', userSchema);

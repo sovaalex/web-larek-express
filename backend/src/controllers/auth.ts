@@ -1,19 +1,13 @@
 import jwt from 'jsonwebtoken';
 import { Request, Response, NextFunction } from 'express';
-import { Joi } from 'celebrate';
 import bcrypt from 'bcryptjs';
 import User from '../models/user';
 import AuthError from '../errors/auth-error';
 import ServerError from '../errors/server-error';
 import BadRequestError from '../errors/bad-request-error';
 import ConflictError from '../errors/confilct-error';
-
-export const userSchema = Joi.object({
-  name: Joi.string().min(2).max(30).optional()
-    .default('Ё-мое'),
-  email: Joi.string().email().required(),
-  password: Joi.string().min(6).required(),
-});
+import { userSchema } from '../middlewares/validations';
+import { JWT_CONFIG } from '../config';
 
 export const register = async (
   req: Request,
@@ -31,13 +25,6 @@ export const register = async (
     const { name, email, password } = value;
     const hash = await bcrypt.hash(password, 10);
 
-    const existingUser = await User.findOne({ email });
-    if (existingUser) {
-      return next(
-        new ConflictError('Пользователь с такой почтой уже существует'),
-      );
-    }
-
     const user = await User.create({
       name: name || 'Ё-мое',
       email,
@@ -45,11 +32,11 @@ export const register = async (
     });
 
     const payload = { _id: user._id };
-    const accessToken = jwt.sign(payload, process.env.JWT_ACCESS_SECRET!, {
-      expiresIn: '10m',
+    const accessToken = jwt.sign(payload, JWT_CONFIG.access.secret, {
+      expiresIn: JWT_CONFIG.access.expiresIn,
     });
-    const refreshToken = jwt.sign(payload, process.env.JWT_REFRESH_SECRET!, {
-      expiresIn: '7d',
+    const refreshToken = jwt.sign(payload, JWT_CONFIG.refresh.secret, {
+      expiresIn: JWT_CONFIG.refresh.expiresIn,
     });
 
     await User.updateOne(
@@ -72,8 +59,8 @@ export const register = async (
       },
       accessToken,
     });
-  } catch (err: any) {
-    if (err.code === 11000) {
+  } catch (err: unknown) {
+    if (err instanceof Error && 'code' in err && err.code === 11000) {
       return next(
         new ConflictError('Пользователь с такой почтой уже существует'),
       );
@@ -93,12 +80,11 @@ export const login = async (
     const user = await User.findUserByCredentials(email, password);
     const payload = { _id: user._id };
 
-    const accessToken = jwt.sign(payload, process.env.JWT_ACCESS_SECRET!, {
-      expiresIn: '10m',
+    const accessToken = jwt.sign(payload, JWT_CONFIG.access.secret, {
+      expiresIn: JWT_CONFIG.access.expiresIn,
     });
-
-    const refreshToken = jwt.sign(payload, process.env.JWT_REFRESH_SECRET!, {
-      expiresIn: '7d',
+    const refreshToken = jwt.sign(payload, JWT_CONFIG.refresh.secret, {
+      expiresIn: JWT_CONFIG.refresh.expiresIn,
     });
 
     await User.updateOne(
@@ -155,11 +141,11 @@ export const refreshAccessToken = async (
     }
 
     const payload = { _id: foundUser._id };
-    const newAccessToken = jwt.sign(payload, process.env.JWT_ACCESS_SECRET!, {
-      expiresIn: '10m',
+    const newAccessToken = jwt.sign(payload, JWT_CONFIG.access.secret, {
+      expiresIn: JWT_CONFIG.access.expiresIn,
     });
-    const newRefreshToken = jwt.sign(payload, process.env.JWT_REFRESH_SECRET!, {
-      expiresIn: '7d',
+    const newRefreshToken = jwt.sign(payload, JWT_CONFIG.refresh.secret, {
+      expiresIn: JWT_CONFIG.refresh.expiresIn,
     });
 
     foundUser.tokens = foundUser.tokens.filter(

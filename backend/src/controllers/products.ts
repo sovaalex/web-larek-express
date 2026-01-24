@@ -30,7 +30,7 @@ export const getAllProducts = (
 
 export const addProduct = (req: Request, res: Response, next: NextFunction) => product
   .create(req.body)
-  .then((prod) => res.send({ data: prod }))
+  .then((prod) => res.status(201).send({ data: prod }))
   .catch((error) => {
     if (error instanceof Error && error.message.includes('E11000')) {
       return next(new ConflictError(`Подробности: ${error.message}`));

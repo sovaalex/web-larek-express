@@ -6,8 +6,8 @@ import {
   refreshAccessToken,
   logout,
   getCurrentUser,
-  userSchema,
 } from '../controllers/auth';
+import { userSchema } from '../middlewares/validations';
 import auth from '../middlewares/auth';
 
 const router = Router();

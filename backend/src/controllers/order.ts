@@ -36,7 +36,7 @@ export const createOrder = async (
     }
     const orderId = faker.string.uuid();
     return res.status(201).send({ id: orderId, total });
-  } catch (error) {
-    return next(new ServerError(`Server error: ${JSON.stringify(error)}`));
+  } catch (err) {
+    return next(new ServerError(`Server error: ${JSON.stringify(err)}`));
   }
 };
