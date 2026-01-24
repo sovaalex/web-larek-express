@@ -1,4 +1,4 @@
-import { model, Schema } from "mongoose";
+import { model, Schema } from 'mongoose';
 
 export interface IProduct {
   title: string;
@@ -33,6 +33,6 @@ const productSchema = new Schema<IProduct>({
   },
 });
 
-productSchema.set("toJSON", { versionKey: false });
+productSchema.set('toJSON', { versionKey: false });
 
-export default model<IProduct>("product", productSchema);
+export default model<IProduct>('product', productSchema);

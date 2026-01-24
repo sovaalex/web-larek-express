@@ -1,7 +1,9 @@
-import { Model, Schema, model, Document } from "mongoose";
-import validator from "validator";
-import bcrypt from "bcryptjs";
-import authError from "../errors/auth-error";
+import {
+  Model, Schema, model, Document,
+} from 'mongoose';
+import validator from 'validator';
+import bcrypt from 'bcryptjs';
+import AuthError from '../errors/auth-error';
 
 export interface IUser {
   name?: string;
@@ -22,7 +24,7 @@ const userSchema = new Schema<IUser, UserModel>({
     type: String,
     minlength: 2,
     maxlength: 30,
-    default: "Ё-мое",
+    default: 'Ё-мое',
   },
   email: {
     type: String,
@@ -30,7 +32,7 @@ const userSchema = new Schema<IUser, UserModel>({
     unique: true,
     validate: {
       validator: (v: string) => validator.isEmail(v),
-      message: "Неправильный формат почты",
+      message: 'Неправильный формат почты',
     },
   },
   password: {
@@ -51,19 +53,19 @@ const userSchema = new Schema<IUser, UserModel>({
 });
 
 userSchema.static(
-  "findUserByCredentials",
+  'findUserByCredentials',
   function findUserByCredentials(email: string, password: string) {
     return this.findOne({ email })
-      .select("+password")
+      .select('+password')
       .then((user) => {
         if (!user) {
-          return Promise.reject(new authError("Неправильные почта или пароль"));
+          return Promise.reject(new AuthError('Неправильные почта или пароль'));
         }
 
         return bcrypt.compare(password, user.password).then((matched) => {
           if (!matched) {
             return Promise.reject(
-              new authError("Неправильные почта или пароль"),
+              new AuthError('Неправильные почта или пароль'),
             );
           }
           return user;
@@ -72,4 +74,4 @@ userSchema.static(
   },
 );
 
-export default model<IUser, UserModel>("User", userSchema);
+export default model<IUser, UserModel>('User', userSchema);

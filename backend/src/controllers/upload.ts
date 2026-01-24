@@ -1,6 +1,6 @@
-import { Request, Response, NextFunction } from "express";
-import fs from "fs";
-import path from "path";
+import { Request, Response, NextFunction } from 'express';
+import fs from 'fs';
+import path from 'path';
 
 export default async function uploadFile(
   req: Request,
@@ -8,9 +8,9 @@ export default async function uploadFile(
   next: NextFunction,
 ) {
   try {
-    if (!req.file) return next(new Error("Файл не загружен"));
+    if (!req.file) return next(new Error('Файл не загружен'));
 
-    const imagesDir = path.join(process.cwd(), "images");
+    const imagesDir = path.join(process.cwd(), 'images');
     if (!fs.existsSync(imagesDir)) {
       fs.mkdirSync(imagesDir, { recursive: true });
     }
@@ -20,11 +20,11 @@ export default async function uploadFile(
 
     fs.renameSync(sourcePath, finalFilePath);
 
-    res.json({
+    return res.json({
       fileName: `/images/${req.file.filename}`,
       originalName: req.file.originalname,
     });
   } catch (err: any) {
-    next(err);
+    return next(err);
   }
 }

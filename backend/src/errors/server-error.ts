@@ -1,4 +1,4 @@
-import { Error } from "mongoose";
+import { Error } from 'mongoose';
 
 class ServerError extends Error {
   public statusCode: number;

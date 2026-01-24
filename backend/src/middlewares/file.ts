@@ -1,9 +1,9 @@
-import multer from "multer";
-import path from "path";
-import { v4 as uuidv4 } from "uuid";
-import fs from "fs";
+import multer from 'multer';
+import path from 'path';
+import { v4 as uuidv4 } from 'uuid';
+import fs from 'fs';
 
-const uploadDir = path.join(process.cwd(), "tmp/uploads");
+const uploadDir = path.join(process.cwd(), 'tmp/uploads');
 if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
@@ -30,9 +30,8 @@ const fileFilter = (_req: any, file: any, cb: any) => {
 
   if (mimetype && extname) {
     return cb(null, true);
-  } else {
-    cb(new Error("Только изображения (jpeg, jpg, png, gif, webp)"));
   }
+  return cb(new Error('Только изображения (jpeg, jpg, png, gif, webp)'));
 };
 
 const upload = multer({
