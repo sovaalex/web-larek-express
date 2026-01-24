@@ -25,18 +25,18 @@ export const getAllProducts = (
   next: NextFunction,
 ) => product
   .find({})
-  .then((products) => res.send({ items: products, total: products.length }))
+  .then((products) => res.status(200).send({ items: products, total: products.length }))
   .catch(() => next(new ServerError('Ошибка сервера')));
 
 export const addProduct = (req: Request, res: Response, next: NextFunction) => product
   .create(req.body)
   .then((prod) => res.send({ data: prod }))
-  .catch((err) => {
-    if (err instanceof Error && err.message.includes('E11000')) {
-      return next(new ConflictError(`Подробности: ${err.message}`));
+  .catch((error) => {
+    if (error instanceof Error && error.message.includes('E11000')) {
+      return next(new ConflictError(`Подробности: ${error.message}`));
     }
-    if (err.name === 'ValidationError') {
-      return next(new BadRequestError(`Validation error: ${err.message}`));
+    if (error.name === 'ValidationError') {
+      return next(new BadRequestError(`Validation error: ${error.message}`));
     }
     return next(new ServerError('Ошибка сервера'));
   });
